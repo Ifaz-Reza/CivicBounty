@@ -1,0 +1,85 @@
+:root {
+  --cb-ink: #0b3b2e;        /* Deep Bengal Emerald */
+  --cb-ink-light: #145341;  /* Lush Delta Green */
+  --cb-crimson: #b8293d;    /* Muted Terracotta Crimson */
+  --cb-accent: #c99738;     /* Zari Gold (Sonar Bangla) */
+  --cb-bg: #f8f6f1;         /* Warm Dhaka Muslin */
+  --cb-surface: #ffffff;
+  --cb-text: #1b2a24;
+  --cb-border: #e5dfd3;
+}
+
+body {
+  background: var(--cb-bg);
+  color: var(--cb-text);
+}
+
+.cb-nav {
+  background: var(--cb-ink);
+  border-bottom: 2px solid var(--cb-accent);
+}
+
+.cb-nav .nav-link {
+  color: rgba(255, 255, 255, 0.82);
+  transition: color 0.2s ease;
+}
+
+.cb-nav .nav-link:hover {
+  color: #ffffff;
+}
+
+.cb-nav .nav-link.active {
+  color: #ffffff;
+  border-bottom: 2px solid var(--cb-crimson);
+}
+
+.cb-hero {
+  background-color: var(--cb-ink);
+  background-image:
+    radial-gradient(circle at 85% 22%, rgba(184, 41, 61, 0.3) 0%, transparent 45%),
+    repeating-linear-gradient(
+      45deg,
+      rgba(201, 151, 56, 0.06) 0px,
+      rgba(201, 151, 56, 0.06) 1px,
+      transparent 1px,
+      transparent 14px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(201, 151, 56, 0.06) 0px,
+      rgba(201, 151, 56, 0.06) 1px,
+      transparent 1px,
+      transparent 14px
+    ),
+    linear-gradient(135deg, var(--cb-ink) 0%, var(--cb-ink-light) 100%);
+  color: #ffffff;
+  border-radius: 1rem;
+  padding: 3.5rem 2.25rem;
+  border: 1px solid rgba(201, 151, 56, 0.28);
+  box-shadow: 0 12px 30px rgba(11, 59, 46, 0.16);
+}
+
+.cb-hero .lead {
+  color: #dcebe5;
+}
+
+.cb-card {
+  background: var(--cb-surface);
+  border: 1px solid var(--cb-border);
+  border-top: 3px solid var(--cb-accent);
+  border-radius: 0.9rem;
+  box-shadow: 0 4px 14px rgba(11, 59, 46, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cb-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(11, 59, 46, 0.1);
+}
+
+.cb-footer {
+  border-top: 1px solid var(--cb-border);
+  color: #53635c;
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+}
