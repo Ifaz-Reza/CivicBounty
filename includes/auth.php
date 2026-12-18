@@ -51,3 +51,16 @@ function attempt_login(string $email, string $password): ?int {
     if ($u && password_verify($password, $u['password_hash'])) return (int)$u['user_id'];
     return null;
 }
+
+
+
+// Use at the top of a page only certain roles may open (e.g. require_role('Citizen'))
+function require_role(string ...$roles): array
+{
+    $u = require_login();
+    if (!in_array($u['role'], $roles, true)) { http_response_code(403); exit('403: you do not have access to this page.'); }
+    return $u;
+}
+
+// Only active citizens may report, vote and verify. Suspended accounts may only browse.
+function can_participate(?array $u): bool { return $u && $u['role'] === 'Citizen' && $u['status'] === 'Active'; }

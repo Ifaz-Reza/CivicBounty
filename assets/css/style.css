@@ -83,3 +83,12 @@ body {
   margin-top: 2.5rem;
   padding-top: 1.5rem;
 }
+
+
+
+#pickmap { height: 320px; border-radius: 0.9rem; z-index: 0; }
+#miniMap { height: 220px; border-radius: 0.9rem; z-index: 0; }
+.issue-photo { width: 100%; max-height: 260px; object-fit: cover; border-radius: 0.6rem; }
+.timeline { list-style: none; padding-left: 0; border-left: 3px solid var(--cb-border); margin-left: 0.4rem; }
+.timeline li { position: relative; padding: 0 0 1rem 1.2rem; }
+.timeline li::before { content: ''; position: absolute; left: -0.55rem; top: 0.3rem; width: 0.8rem; height: 0.8rem; background: var(--cb-accent); border-radius: 50%; border: 2px solid #fff; }

@@ -1,0 +1,74 @@
+<?php
+require_once __DIR__ . '/auth.php';
+
+const ISSUE_STATUSES = ['Open', 'Acknowledged', 'In Progress', 'Fixed (Pending Proof)', 'Verified Fixed', 'Reopened', 'Removed'];
+
+//Start of Step 6
+//Updating i needed  here while adding the map
+
+function find_duplicate(int $categoryId, int $areaId, string $landmark): ?array
+{
+    $row = q_one("SELECT issue_id, duplicate_of_issue_id FROM issue
+                  WHERE category_id = ? AND area_id = ? AND LOWER(trim(landmark)) = LOWER(trim(?))
+                    AND status NOT IN ('Verified Fixed','Removed')
+                  ORDER BY issue_id LIMIT 1", [$categoryId, $areaId, $landmark]);
+    if (!$row) return null;
+
+    $rootId = $row['duplicate_of_issue_id'] ?: $row['issue_id'];   
+    return q_one('SELECT issue_id, title FROM issue WHERE issue_id = ?', [$rootId]);
+}
+
+//Still Have to Understand This Part
+function create_issue_core(int $reporterId, array $d, array $photoPaths, ?int $duplicateOf = null): int {
+    $db = pdo();
+    $db->beginTransaction();    
+
+    try{
+        q('INSERT INTO issue (title, description, landmark, latitude, longitude, status, created_at, duplicate_of_issue_id, reporter_user_id, area_id, category_id) VALUES (?,?,?,?,?,?,NOW(),?,?,?,?)', [$d['title'], $d['description'], $d['landmark'], $d['latitude'], $d['longitude'], 'Open', $duplicateOf, $reporterId, $d['area_id'], $d['category_id']]);
+        
+        $id = (int)$db->lastInsertId();
+        foreach ($photoPaths as $p) q('INSERT INTO issue_photo (file_path, uploaded_at, issue_id) VALUES (?,NOW(),?)', [$p, $id]);
+        q('INSERT INTO status_history (old_status, new_status, note, changed_at, changed_by_user_id, issue_id) VALUES (NULL,?,?,NOW(),?,?)',
+          ['Open', $duplicateOf ? 'Issue reported (duplicate of #' . $duplicateOf . ')' : 'Issue reported', $reporterId, $id]);
+        $db->commit();
+        return $id;
+    } 
+    catch (Throwable $t){
+        if ($db->inTransaction()) $db->rollBack();
+        throw $t;
+    }
+}
+//End of Confusion
+
+function validate_issue_input(array $in): array {
+    $d = [
+        'title'       => trim($in['title'] ?? ''),
+        'description' => trim($in['description'] ?? ''),
+        'landmark'    => trim($in['landmark'] ?? ''),
+        'category_id' => (int)($in['category_id'] ?? 0),
+        'area_id'     => (int)($in['area_id'] ?? 0),
+        'latitude'    => $in['latitude'] ?? '',
+        'longitude'   => $in['longitude'] ?? '',
+    ];
+
+    if ($d['title'] === '' || mb_strlen($d['title']) > 150) throw new RuntimeException('Please enter a short title (max 150 characters).');
+    if ($d['description'] === '') throw new RuntimeException('Please describe the problem.');
+    if ($d['landmark'] === '') throw new RuntimeException('Please enter a nearby landmark.');
+    if (!$d['category_id'] || !q_one('SELECT 1 FROM category WHERE category_id = ?', [$d['category_id']])) throw new RuntimeException('Please choose a category.');
+    
+    $area = $d['area_id'] ? q_one('SELECT * FROM area WHERE area_id = ?', [$d['area_id']]) : null;
+    if (!$area) throw new RuntimeException('Please choose an area.');
+
+    if ($d['latitude'] === '' || $d['longitude'] === '' || !is_numeric($d['latitude']) || !is_numeric($d['longitude'])) {
+        $d['latitude'] = $area['center_latitude']; 
+        $d['longitude'] = $area['center_longitude'];   
+    }
+
+    $d['latitude'] = round((float)$d['latitude'], 6); 
+    $d['longitude'] = round((float)$d['longitude'], 6);
+
+    if (abs($d['latitude']) > 90 || abs($d['longitude']) > 180) throw new RuntimeException('Invalid map position.');
+    return $d;
+}
+
+?>

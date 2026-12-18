@@ -2,7 +2,7 @@ DROP DATABASE IF EXISTS cb_build;
 CREATE DATABASE cb_build CHARACTER SET utf8mb4;
 USE cb_build;
 
--- A neighbourhood or ward
+
 CREATE TABLE area (
   area_id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
   area_name        VARCHAR(80)  NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE `user` (
   FOREIGN KEY (area_id) REFERENCES area (area_id)
 );
 
--- Starting data
+
 INSERT INTO area (area_name, city_zone, center_latitude, center_longitude) VALUES
   ('Dhanmondi', 'South', 23.7461, 90.3742),
   ('Mirpur', 'North-West', 23.8069, 90.3687),
@@ -49,3 +49,57 @@ INSERT INTO category (category_name, weight, base_bounty) VALUES
   ('Open Manhole', 3.00, 50),
   ('Pothole', 2.00, 30),
   ('Litter', 0.50, 10);
+
+--Start of step 6
+
+CREATE TABLE issue (
+  issue_id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  title                 VARCHAR(150) NOT NULL,
+  description           TEXT NOT NULL,
+  landmark              VARCHAR(150) NOT NULL,
+  latitude              DECIMAL(9,6) NOT NULL,
+  longitude             DECIMAL(9,6) NOT NULL,
+  status                ENUM('Open','Acknowledged','In Progress','Fixed (Pending Proof)','Verified Fixed','Reopened','Removed') NOT NULL DEFAULT 'Open',
+  created_at            DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  closed_at             DATETIME NULL,
+  duplicate_of_issue_id INT UNSIGNED NULL,
+  reporter_user_id      INT UNSIGNED NOT NULL,
+  area_id               INT UNSIGNED NOT NULL,
+  category_id           INT UNSIGNED NOT NULL,
+  PRIMARY KEY (issue_id),
+  KEY idx_issue_status (status),
+  FOREIGN KEY (duplicate_of_issue_id) REFERENCES issue (issue_id) ON DELETE SET NULL,
+  FOREIGN KEY (reporter_user_id) REFERENCES `user` (user_id),
+  FOREIGN KEY (area_id) REFERENCES area (area_id),
+  FOREIGN KEY (category_id) REFERENCES category (category_id)
+);
+
+
+CREATE TABLE issue_photo (
+  photo_id    INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  file_path   VARCHAR(255) NOT NULL,
+  uploaded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  issue_id    INT UNSIGNED NOT NULL,
+  PRIMARY KEY (photo_id),
+  FOREIGN KEY (issue_id) REFERENCES issue (issue_id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE status_history (
+  history_id         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  old_status         VARCHAR(30) NULL,
+  new_status         VARCHAR(30) NOT NULL,
+  note               VARCHAR(255) NULL,
+  changed_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  changed_by_user_id INT UNSIGNED NOT NULL,
+  issue_id           INT UNSIGNED NOT NULL,
+  PRIMARY KEY (history_id),
+  FOREIGN KEY (changed_by_user_id) REFERENCES `user` (user_id),
+  FOREIGN KEY (issue_id) REFERENCES issue (issue_id) ON DELETE CASCADE
+);
+
+-- Rule: history can never be edited or deleted
+CREATE TRIGGER trg_history_no_update BEFORE UPDATE ON status_history FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'status_history rows cannot be edited';
+CREATE TRIGGER trg_history_no_delete BEFORE DELETE ON status_history FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'status_history rows cannot be deleted';
+
+--End of step 6

@@ -14,6 +14,10 @@ if (is_post()) {
 $pageTitle = 'Sign in';
 require __DIR__ . '/includes/header.php';
 ?>
+
+
+
+
 <div class="row justify-content-center"><div class="col-md-6 col-lg-4">
   <div class="card cb-card"><div class="card-body p-4">
     <h1 class="h4 mb-3">Sign in</h1>
