@@ -50,7 +50,7 @@ INSERT INTO category (category_name, weight, base_bounty) VALUES
   ('Pothole', 2.00, 30),
   ('Litter', 0.50, 10);
 
---Start of step 6
+-- Start of step 6
 
 CREATE TABLE issue (
   issue_id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -102,4 +102,19 @@ CREATE TABLE status_history (
 CREATE TRIGGER trg_history_no_update BEFORE UPDATE ON status_history FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'status_history rows cannot be edited';
 CREATE TRIGGER trg_history_no_delete BEFORE DELETE ON status_history FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'status_history rows cannot be deleted';
 
---End of step 6
+-- End of step 6
+
+-- Start of step 7
+CREATE TABLE votes_on (
+  user_id        INT UNSIGNED NOT NULL,
+  issue_id       INT UNSIGNED NOT NULL,
+  severity_score TINYINT UNSIGNED NOT NULL,
+  voted_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, issue_id),
+  KEY idx_votes_issue (issue_id),
+  CONSTRAINT chk_severity_score CHECK (severity_score BETWEEN 1 AND 5),
+  FOREIGN KEY (user_id)  REFERENCES `user` (user_id),
+  FOREIGN KEY (issue_id) REFERENCES issue (issue_id) ON DELETE CASCADE
+);
+-- End of step 7
+
