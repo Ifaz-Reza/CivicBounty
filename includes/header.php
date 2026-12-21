@@ -26,6 +26,9 @@ $pageTitle = $pageTitle ?? 'CivicBounty';
         <?php if ($me && $me['role'] === 'Citizen'): ?>
             <li class="nav-item"><a class="nav-link" href="<?= e(url('report.php')) ?>">Report an issue</a></li>
         <?php endif; ?>
+                <?php if ($me && in_array($me['role'], ['Official', 'Admin'], true)): ?> <!-- sayeeb-->
+            <li class="nav-item"><a class="nav-link" href="<?= e(url('official.php')) ?>">Dashboard</a></li>   <!-- sayeeb-->
+        <?php endif; ?>
       </ul>
       <ul class="navbar-nav align-items-lg-center">
         <?php if ($me): ?>

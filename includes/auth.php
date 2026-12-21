@@ -1,6 +1,11 @@
 <?php
 require_once __DIR__ . '/helpers.php';
 
+function is_staff_email(string $email): bool
+{
+    return str_ends_with(strtolower(trim($email)), '@civicbounty.gov');
+}
+
 
 function current_user(): ?array {
     static $cache = false;
@@ -36,6 +41,7 @@ function register_citizen(string $name, string $email, string $password, int $ar
     $email = strtolower(trim($email));
     if ($name === '' || mb_strlen($name) > 100) throw new RuntimeException('Please enter your name.');
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) throw new RuntimeException('Please enter a valid email address.');
+    if (is_staff_email($email)) throw new RuntimeException('This email domain is reserved for staff.');//sayeeb
     if (strlen($password) < 6) throw new RuntimeException('Password must be at least 6 characters.');
     if (!q_one('SELECT area_id FROM area WHERE area_id = ?', [$areaId])) throw new RuntimeException('Please choose your home area.');
     if (q_one('SELECT user_id FROM `user` WHERE email = ?', [$email])) throw new RuntimeException('That email is already registered.');

@@ -71,4 +71,52 @@ function validate_issue_input(array $in): array {
     return $d;
 }
 
+//sayeeb
+const STATUS_MOVES = [
+    'Open'                  => ['Acknowledged'],
+    'Acknowledged'          => ['In Progress'],
+    'In Progress'           => ['Fixed (Pending Proof)'],
+    'Fixed (Pending Proof)' => ['Verified Fixed', 'Reopened'],
+    'Verified Fixed'        => ['Reopened'],
+    'Reopened'              => ['Acknowledged'],
+];
+
+// Statuses a staff member may set by hand. Verified Fixed and Reopened come from Feature 4.
+const STAFF_CAN_SET = ['Acknowledged', 'In Progress', 'Fixed (Pending Proof)'];
+
+function next_staff_statuses(string $current): array
+{
+    return array_values(array_intersect(STATUS_MOVES[$current] ?? [], STAFF_CAN_SET));
+}
+
+function change_status(int $issueId, string $new, array $user, string $note): void
+{
+    if (!in_array($user['role'], ['Official', 'Admin'], true) || $user['status'] !== 'Active')
+        throw new RuntimeException('You cannot change the status.');
+    $note = trim($note);
+    if (mb_strlen($note) > 255) throw new RuntimeException('Note is too long (max 255).');
+
+    $issue = q_one('SELECT status, duplicate_of_issue_id FROM issue WHERE issue_id = ?', [$issueId]);
+    if (!$issue) throw new RuntimeException('That issue does not exist.');
+    if ($issue['duplicate_of_issue_id']) throw new RuntimeException('Update the original issue instead.');
+
+    $old = $issue['status'];
+    if (!in_array($new, next_staff_statuses($old), true))
+        throw new RuntimeException('That status change is not allowed.');
+
+    $db = pdo();
+    $db->beginTransaction();
+    try {
+        $st = q('UPDATE issue SET status = ? WHERE issue_id = ? AND status = ?', [$new, $issueId, $old]);
+        if ($st->rowCount() !== 1) throw new RuntimeException('Status was already changed. Refresh the page.');
+        q('INSERT INTO status_history (old_status, new_status, note, changed_at, changed_by_user_id, issue_id) VALUES (?,?,?,NOW(),?,?)',
+          [$old, $new, $note ?: null, $user['user_id'], $issueId]);
+        $db->commit();
+    } catch (Throwable $t) {
+        if ($db->inTransaction()) $db->rollBack();
+        throw $t;
+    }
+}
+
+//sayeeb
 ?>
