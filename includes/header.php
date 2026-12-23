@@ -26,6 +26,15 @@ $pageTitle = $pageTitle ?? 'CivicBounty';
         <?php if ($me && $me['role'] === 'Citizen'): ?>
             <li class="nav-item"><a class="nav-link" href="<?= e(url('report.php')) ?>">Report an issue</a></li>
             <li class="nav-item"><a class="nav-link" href="<?= e(url('points.php')) ?>">My Points</a></li>
+                        <?php
+            // step 11: unread notification count
+            $unread = (int)q_val('SELECT COUNT(*) FROM follows f
+                                  JOIN status_history h ON h.issue_id = f.issue_id
+                                  WHERE f.user_id = ?
+                                    AND h.old_status IS NOT NULL
+                                    AND h.changed_at > f.last_seen_at', [$me['user_id']]);
+            ?>
+            <li class="nav-item"><a class="nav-link" href="<?= e(url('notifications.php')) ?>">Notifications<?php if ($unread > 0): ?> <span class="badge bg-warning text-dark"><?= $unread ?></span><?php endif; ?></a></li>
         <?php endif; ?>
                 <?php if ($me && in_array($me['role'], ['Official', 'Admin'], true)): ?> <!-- sayeeb-->
             <li class="nav-item"><a class="nav-link" href="<?= e(url('official.php')) ?>">Dashboard</a></li>   <!-- sayeeb-->

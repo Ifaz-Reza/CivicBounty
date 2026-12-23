@@ -127,7 +127,28 @@
           } elseif (!$me) {
             echo '<div class="small text-muted mt-2"><a href="' . e(url('login.php')) . '">Sign in</a> to vote on this issue.</div>';
           }
+          ?> //newly added for step 11, adds follow/unfollow button for citizens only
+                    <?php
+          // step 11: follow / unfollow
+          if ($me && can_participate($me) && !$issue['duplicate_of_issue_id']) {
+            $isFollowing = q_one('SELECT 1 FROM follows WHERE user_id = ? AND issue_id = ?', [$me['user_id'], $id]);
+
+            echo '<form method="post" action="' . e(url('follow.php')) . '" class="mt-3 d-flex align-items-center gap-2">';
+            echo csrf_field();
+            echo '<input type="hidden" name="issue_id" value="' . $id . '">';
+            if ($isFollowing) {
+              echo '<input type="hidden" name="action" value="unfollow">';
+              echo '<button class="btn btn-outline-secondary btn-sm">Unfollow</button>';
+              echo '<span class="small text-muted">You will be notified when its status changes.</span>';
+            } else {
+              echo '<input type="hidden" name="action" value="follow">';
+              echo '<button class="btn btn-outline-warning btn-sm">Follow</button>';
+              echo '<span class="small text-muted">Get notified when its status changes.</span>';
+            }
+            echo '</form>';
+          }
           ?>
+          
         </div>
       </div>
 

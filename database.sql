@@ -146,3 +146,17 @@ CREATE TABLE point_transaction (
   FOREIGN KEY (user_id) REFERENCES `user` (user_id),
   FOREIGN KEY (issue_id) REFERENCES issue (issue_id)
 );
+
+
+-- Start of step 11
+CREATE TABLE follows (
+  user_id       INT UNSIGNED NOT NULL,
+  issue_id      INT UNSIGNED NOT NULL,
+  followed_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_seen_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, issue_id),
+  KEY idx_follows_issue (issue_id),
+  FOREIGN KEY (user_id)  REFERENCES `user` (user_id),
+  FOREIGN KEY (issue_id) REFERENCES issue (issue_id) ON DELETE CASCADE
+);
+-- End of step 11
