@@ -13,6 +13,49 @@ CREATE TABLE area (
   UNIQUE KEY uq_area_name (area_name)
 );
 
+-- SAMPLE DATA
+  INSERT INTO area (area_name, city_zone, center_latitude, center_longitude) VALUES
+  ('Dhanmondi',   'South',      23.7461, 90.3742),
+  ('Mirpur',      'North-West', 23.8069, 90.3687),
+  ('Gulshan',     'North-East', 23.7925, 90.4078),
+  ('Uttara',      'North',      23.8759, 90.3795),
+  ('Banani',      'North-East', 23.7937, 90.4043),
+  ('Mohammadpur', 'West',       23.7662, 90.3589),
+  ('Shyamoli',    'West',       23.7747, 90.3654),
+  ('Farmgate',    'Central',    23.7561, 90.3872),
+  ('Tejgaon',     'Central',    23.7639, 90.3926),
+  ('Mohakhali',   'Central',    23.7780, 90.4000),
+  ('Motijheel',   'Central',    23.7330, 90.4172),
+  ('Lalbagh',     'South',      23.7188, 90.3880),
+  ('Wari',        'South',      23.7178, 90.4170),
+  ('Malibagh',    'East',       23.7497, 90.4125),
+  ('Rampura',     'East',       23.7614, 90.4247),
+  ('Khilgaon',    'East',       23.7459, 90.4275),
+  ('Badda',       'North-East', 23.7806, 90.4258),
+  ('Bashundhara', 'North-East', 23.8193, 90.4526),
+  ('Khilkhet',    'North',      23.8290, 90.4220),
+  ('Jatrabari',   'South-East', 23.7100, 90.4350);
+
+INSERT INTO category (category_name, weight, base_bounty) VALUES
+  ('Open Manhole',            3.00, 50),
+  ('Exposed Electric Wires',  3.00, 50),
+  ('Gas Leakage',             3.00, 45),
+  ('Damaged Footbridge',      2.50, 40),
+  ('Pothole',                 2.00, 30),
+  ('Waterlogging',            2.00, 35),
+  ('Sewage Overflow',         2.00, 35),
+  ('Broken Traffic Signal',   2.00, 30),
+  ('Fallen Tree',             2.00, 30),
+  ('Broken Footpath',         1.50, 25),
+  ('Streetlight Not Working', 1.50, 20),
+  ('Water Pipe Leakage',      1.50, 25),
+  ('Stagnant Water',          1.50, 20),
+  ('Footpath Encroachment',   1.00, 15),
+  ('Overflowing Garbage Bin', 1.00, 15),
+  ('Litter',                  0.50, 10),
+  ('Vandalism',               0.50, 10);
+-- Sample data ended
+
 -- Type of Problems
 CREATE TABLE category (
   category_id   INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -40,15 +83,9 @@ CREATE TABLE `user` (
 );
 
 
-INSERT INTO area (area_name, city_zone, center_latitude, center_longitude) VALUES
-  ('Dhanmondi', 'South', 23.7461, 90.3742),
-  ('Mirpur', 'North-West', 23.8069, 90.3687),
-  ('Gulshan', 'North-East', 23.7925, 90.4078);
 
-INSERT INTO category (category_name, weight, base_bounty) VALUES
-  ('Open Manhole', 3.00, 50),
-  ('Pothole', 2.00, 30),
-  ('Litter', 0.50, 10);
+
+
 
 -- Start of step 6
 
@@ -117,4 +154,8 @@ CREATE TABLE votes_on (
   FOREIGN KEY (issue_id) REFERENCES issue (issue_id) ON DELETE CASCADE
 );
 -- End of step 7
+
+
+
+
 

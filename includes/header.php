@@ -23,6 +23,7 @@ $pageTitle = $pageTitle ?? 'CivicBounty';
         <!-- we will add more menu links here in later steps -->
          <li class="nav-item"><a class="nav-link" href="<?= e(url('issue.php')) ?>">Issues</a></li>
                  <li class="nav-item"><a class="nav-link" href="<?= e(url('queue.php')) ?>">Priority Queue</a></li>
+                 <li class="nav-item"><a class="nav-link" href="<?= e(url('map.php')) ?>">Map</a></li>
         <?php if ($me && $me['role'] === 'Citizen'): ?>
             <li class="nav-item"><a class="nav-link" href="<?= e(url('report.php')) ?>">Report an issue</a></li>
         <?php endif; ?>

@@ -92,3 +92,6 @@ body {
 .timeline { list-style: none; padding-left: 0; border-left: 3px solid var(--cb-border); margin-left: 0.4rem; }
 .timeline li { position: relative; padding: 0 0 1rem 1.2rem; }
 .timeline li::before { content: ''; position: absolute; left: -0.55rem; top: 0.3rem; width: 0.8rem; height: 0.8rem; background: var(--cb-accent); border-radius: 50%; border: 2px solid #fff; }
+
+#issueMap { height: 70vh; min-height: 420px; border-radius: 0.7rem; z-index: 0; }
+.map-dot { display: inline-block; width: 0.9rem; height: 0.9rem; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--cb-border); vertical-align: middle; }

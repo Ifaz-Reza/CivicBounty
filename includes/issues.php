@@ -59,15 +59,25 @@ function validate_issue_input(array $in): array {
     $area = $d['area_id'] ? q_one('SELECT * FROM area WHERE area_id = ?', [$d['area_id']]) : null;
     if (!$area) throw new RuntimeException('Please choose an area.');
 
-    if ($d['latitude'] === '' || $d['longitude'] === '' || !is_numeric($d['latitude']) || !is_numeric($d['longitude'])) {
-        $d['latitude'] = $area['center_latitude']; 
-        $d['longitude'] = $area['center_longitude'];   
+        $hasPin = $d['latitude'] !== '' && $d['longitude'] !== ''
+           && is_numeric($d['latitude']) && is_numeric($d['longitude']);
+
+    if (!$hasPin) {                       
+        $d['latitude']  = $area['center_latitude'];
+        $d['longitude'] = $area['center_longitude'];
     }
 
-    $d['latitude'] = round((float)$d['latitude'], 6); 
+    $d['latitude']  = round((float)$d['latitude'], 6);
     $d['longitude'] = round((float)$d['longitude'], 6);
 
     if (abs($d['latitude']) > 90 || abs($d['longitude']) > 180) throw new RuntimeException('Invalid map position.');
+
+    // A pin must be near the chosen area (stops fake far-away positions)
+    $maxPinDistanceM = 10000;
+    if ($hasPin && distance_m($d['latitude'], $d['longitude'],
+                              (float)$area['center_latitude'], (float)$area['center_longitude']) > $maxPinDistanceM) {
+        throw new RuntimeException('The pin is too far from the area you chose. Move it or change the area.');
+    }
     return $d;
 }
 

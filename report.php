@@ -2,6 +2,9 @@
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/issues.php';
 
+$useMap       = true;
+$extraScripts = ['assets/js/report-map.js']; //importing 
+
 $userType = require_role('Citizen');
 if (!can_participate($userType)) { 
     flash('danger', 'Your account is suspended and cannot report issues.'); redirect('index.php'); 
@@ -73,11 +76,17 @@ require __DIR__ . '/includes/header.php';
         </select></div>
       <div class="col-md-6"><label class="form-label">Area</label>
         <select class="form-select" name="area_id" id="area_id" required><option value="">Choose…</option>
-          <?php foreach ($areas as $a): ?><option value="<?= $a['area_id'] ?>" <?= ($old['area_id'] ?? '') == $a['area_id'] ? 'selected' : '' ?>><?= e($a['area_name']) ?> (<?= e($a['city_zone']) ?>)</option><?php endforeach; ?>
+          <?php foreach ($areas as $a): ?><option value="<?= $a['area_id'] ?>" data-lat="<?= e($a['center_latitude']) ?>" data-lng="<?= e($a['center_longitude']) ?>" <?= ($old['area_id'] ?? '') == $a['area_id'] ? 'selected' : '' ?>><?= e($a['area_name']) ?> (<?= e($a['city_zone']) ?>)</option><?php endforeach; ?>
         </select>
     </div>
       <div class="col-12"><label class="form-label">Landmark</label>
         <input class="form-control" name="landmark" maxlength="150" value="<?= e($old['landmark'] ?? '') ?>" required placeholder="Nearest landmark, e.g. in front of City Bank"></div>
+        <div class="col-12">
+          <label class="form-label">Pin the exact spot <span class="text-muted small">(click the map)</span></label>
+          <div id="pickmap"></div>
+          <input type="hidden" name="latitude" id="latitude" value="<?= e($old['latitude'] ?? '') ?>">
+          <input type="hidden" name="longitude" id="longitude" value="<?= e($old['longitude'] ?? '') ?>">
+        </div>
       <div class="col-12"><label class="form-label">Note / description</label>
         <textarea class="form-control" name="description" rows="3" required><?= e($old['description'] ?? '') ?></textarea></div>
       <div class="col-12"><label class="form-label">Photo(s) of the problem (1 to 3, JPG/PNG/WebP, max <?= UPLOAD_MAX_BYTES / 1048576 ?> MB each)</label>
