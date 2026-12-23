@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/auth.php';
-
 require_once __DIR__ . '/includes/issues.php';
+require_once __DIR__ . '/includes/points.php';
 
 $areaId     = (int)($_GET['area'] ?? 0);
 $categoryId = (int)($_GET['category'] ?? 0);
@@ -103,6 +103,7 @@ if (!$issues) {
         echo '<strong>' . $position . '. #' . $row['issue_id'] . ' ' . e($row['title']) . '</strong>';
         echo '<div class="small text-muted">' . e($row['category_name']) . ' · ' . e($row['area_name']) . ' · near ' . e($row['landmark']) . '</div>';
         echo '<div class="small">Severity ' . number_format((float)$row['avg_severity'], 1) . '/5 · ' . $row['vote_count'] . ' vote(s) · ' . $row['days_open'] . ' day(s) open</div>';
+        echo '<div class="small">Bounty: ' . issue_bounty((int)$row['issue_id']) . ' points</div>'; //feature 5
         echo '</div>';
         echo '<div class="text-end">';
         echo status_badge($row['status']);

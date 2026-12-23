@@ -1,5 +1,6 @@
   <?php
   require_once __DIR__ . '/includes/auth.php';
+  require_once __DIR__ . '/includes/points.php';
 
   $id = (int)($_GET['id'] ?? 0);
 
@@ -90,6 +91,12 @@
           } else {
             echo '<div class="small"><strong>Severity:</strong> ' . number_format((float)$severity['avg_severity'], 1) . ' / 5 from ' . $severity['vote_count'] . ' vote(s)</div>';
           }
+          ?>
+
+          <?php
+          if (!$issue['duplicate_of_issue_id'] && $issue['status'] !== 'Removed') { // feature 5
+            echo '<div class="small"><strong>Bounty:</strong> ' . issue_bounty($id) . ' points</div>';
+          } // feature 5 
           ?>
 
           <?php

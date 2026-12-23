@@ -118,3 +118,31 @@ CREATE TABLE votes_on (
 );
 -- End of step 7
 
+-- Start of step 8: official account
+INSERT INTO `user` (name, email, password_hash, role, department, joined_date, status, area_id)
+VALUES (
+  'Test Official',
+  'official@civicbounty.gov',
+  '$2y$10$.kZSlzH6eK5yhoursT77NuOw/eK8GmBFSSGW/ch1bFC9oRdo2EbVC',
+  'Official',
+  'Roads',
+  CURDATE(),
+  'Active',
+  (SELECT area_id FROM area ORDER BY area_id LIMIT 1)
+);
+-- End of step 8
+
+-- Feature 5: points ledger
+CREATE TABLE point_transaction (
+  txn_id     INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  points     INT NOT NULL,
+  reason     ENUM('Report','Verified Fix','Confirmation') NOT NULL,
+  status     ENUM('Awarded','Held') NOT NULL DEFAULT 'Awarded',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  user_id    INT UNSIGNED NOT NULL,
+  issue_id   INT UNSIGNED NOT NULL,
+  PRIMARY KEY (txn_id),
+  UNIQUE KEY uq_award (user_id, issue_id, reason),
+  FOREIGN KEY (user_id) REFERENCES `user` (user_id),
+  FOREIGN KEY (issue_id) REFERENCES issue (issue_id)
+);

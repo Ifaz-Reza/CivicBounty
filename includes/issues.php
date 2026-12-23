@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/points.php';
 
 const ISSUE_STATUSES = ['Open', 'Acknowledged', 'In Progress', 'Fixed (Pending Proof)', 'Verified Fixed', 'Reopened', 'Removed'];
 
@@ -111,6 +112,10 @@ function change_status(int $issueId, string $new, array $user, string $note): vo
         if ($st->rowCount() !== 1) throw new RuntimeException('Status was already changed. Refresh the page.');
         q('INSERT INTO status_history (old_status, new_status, note, changed_at, changed_by_user_id, issue_id) VALUES (?,?,?,NOW(),?,?)',
           [$old, $new, $note ?: null, $user['user_id'], $issueId]);
+        if ($new === 'Acknowledged') { // for feature 5
+            $reporterId = (int)q_val('SELECT reporter_user_id FROM issue WHERE issue_id = ?', [$issueId]);
+            award_points($reporterId, $issueId, REPORT_POINTS, 'Report');
+        } // feature 5 
         $db->commit();
     } catch (Throwable $t) {
         if ($db->inTransaction()) $db->rollBack();
