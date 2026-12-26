@@ -13,6 +13,32 @@ CREATE TABLE area (
   UNIQUE KEY uq_area_name (area_name)
 );
 
+-- Type of Problems
+CREATE TABLE category (
+  category_id   INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  category_name VARCHAR(80)  NOT NULL,
+  weight        DECIMAL(4,2) NOT NULL DEFAULT 1.00,
+  base_bounty   INT UNSIGNED NOT NULL DEFAULT 20,
+  PRIMARY KEY (category_id),
+  UNIQUE KEY uq_category_name (category_name)
+);
+
+-- Everyone who can sign in: citizens, officials, admins
+CREATE TABLE `user` (
+  user_id       INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  name          VARCHAR(100) NOT NULL,
+  email         VARCHAR(150) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  role          ENUM('Citizen','Official','Admin') NOT NULL DEFAULT 'Citizen',
+  department    VARCHAR(100) NULL,
+  joined_date   DATE NOT NULL,
+  status        ENUM('Active','Suspended') NOT NULL DEFAULT 'Active',
+  area_id       INT UNSIGNED NULL,
+  PRIMARY KEY (user_id),
+  UNIQUE KEY uq_user_email (email),
+  FOREIGN KEY (area_id) REFERENCES area (area_id)
+);
+
 -- SAMPLE DATA
   INSERT INTO area (area_name, city_zone, center_latitude, center_longitude) VALUES
   ('Dhanmondi',   'South',      23.7461, 90.3742),
@@ -56,31 +82,7 @@ INSERT INTO category (category_name, weight, base_bounty) VALUES
   ('Vandalism',               0.50, 10);
 -- Sample data ended
 
--- Type of Problems
-CREATE TABLE category (
-  category_id   INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  category_name VARCHAR(80)  NOT NULL,
-  weight        DECIMAL(4,2) NOT NULL DEFAULT 1.00,
-  base_bounty   INT UNSIGNED NOT NULL DEFAULT 20,
-  PRIMARY KEY (category_id),
-  UNIQUE KEY uq_category_name (category_name)
-);
 
--- Everyone who can sign in: citizens, officials, admins
-CREATE TABLE `user` (
-  user_id       INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  name          VARCHAR(100) NOT NULL,
-  email         VARCHAR(150) NOT NULL,
-  password_hash VARCHAR(255) NOT NULL,
-  role          ENUM('Citizen','Official','Admin') NOT NULL DEFAULT 'Citizen',
-  department    VARCHAR(100) NULL,
-  joined_date   DATE NOT NULL,
-  status        ENUM('Active','Suspended') NOT NULL DEFAULT 'Active',
-  area_id       INT UNSIGNED NULL,
-  PRIMARY KEY (user_id),
-  UNIQUE KEY uq_user_email (email),
-  FOREIGN KEY (area_id) REFERENCES area (area_id)
-);
 
 
 
@@ -159,3 +161,45 @@ CREATE TABLE votes_on (
 
 
 
+-- Start of step 8: official account
+INSERT INTO `user` (name, email, password_hash, role, department, joined_date, status, area_id)
+VALUES (
+  'Test Official',
+  'official@civicbounty.gov',
+  '$2y$10$.kZSlzH6eK5yhoursT77NuOw/eK8GmBFSSGW/ch1bFC9oRdo2EbVC',
+  'Official',
+  'Roads',
+  CURDATE(),
+  'Active',
+  (SELECT area_id FROM area ORDER BY area_id LIMIT 1)
+);
+-- End of step 8
+
+-- Feature 5: points ledger
+CREATE TABLE point_transaction (
+  txn_id     INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  points     INT NOT NULL,
+  reason     ENUM('Report','Verified Fix','Confirmation') NOT NULL,
+  status     ENUM('Awarded','Held') NOT NULL DEFAULT 'Awarded',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  user_id    INT UNSIGNED NOT NULL,
+  issue_id   INT UNSIGNED NOT NULL,
+  PRIMARY KEY (txn_id),
+  UNIQUE KEY uq_award (user_id, issue_id, reason),
+  FOREIGN KEY (user_id) REFERENCES `user` (user_id),
+  FOREIGN KEY (issue_id) REFERENCES issue (issue_id)
+);
+
+
+-- Start of step 11
+CREATE TABLE follows (
+  user_id       INT UNSIGNED NOT NULL,
+  issue_id      INT UNSIGNED NOT NULL,
+  followed_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_seen_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, issue_id),
+  KEY idx_follows_issue (issue_id),
+  FOREIGN KEY (user_id)  REFERENCES `user` (user_id),
+  FOREIGN KEY (issue_id) REFERENCES issue (issue_id) ON DELETE CASCADE
+);
+-- End of step 11
