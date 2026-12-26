@@ -127,9 +127,9 @@
           } elseif (!$me) {
             echo '<div class="small text-muted mt-2"><a href="' . e(url('login.php')) . '">Sign in</a> to vote on this issue.</div>';
           }
-          ?> //newly added for step 11, adds follow/unfollow button for citizens only
+          ?> <!--newly added for step 11, adds follow/unfollow button for citizens only-->
                     <?php
-          // step 11: follow / unfollow
+          //step 11: follow / unfollow
           if ($me && can_participate($me) && !$issue['duplicate_of_issue_id']) {
             $isFollowing = q_one('SELECT 1 FROM follows WHERE user_id = ? AND issue_id = ?', [$me['user_id'], $id]);
 
