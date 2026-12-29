@@ -134,4 +134,68 @@ function change_status(int $issueId, string $new, array $user, string $note): vo
 }
 
 //sayeeb
+
+// ---------- Admin moderation (step 13) ----------
+
+// Removes an abusive issue: status becomes 'Removed' and a history row records who did it and why.
+function remove_issue(int $issueId, array $admin, string $reason): void
+{
+    // The page already requires an Admin, but the function checks too, so it is safe if another page ever calls it.
+    if ($admin['role'] !== 'Admin' || $admin['status'] !== 'Active')
+        throw new RuntimeException('You cannot remove issues.');
+
+    $reason = trim($reason);
+    if ($reason === '') throw new RuntimeException('Please write a reason for removing this issue.');
+    // status_history.note holds 255 characters, and the prefix below uses 18, so the reason may use up to 200.
+    if (mb_strlen($reason) > 200) throw new RuntimeException('The reason is too long (max 200 characters).');
+
+    // QUERY 1: read the issue's current status, which becomes old_status in the history row.
+    $issue = q_one('SELECT status FROM issue WHERE issue_id = ?', [$issueId]);
+    if (!$issue) throw new RuntimeException('That issue does not exist.');
+    if ($issue['status'] === 'Removed') throw new RuntimeException('This issue is already removed.');
+    $old = $issue['status'];
+
+    $db = pdo();
+    $db->beginTransaction();   // from here, nothing is saved for good until commit()
+    try {
+        // QUERY 2: set the issue to Removed and stamp the closing time.
+        // "AND status = ?" makes sure the status is still what we read in QUERY 1.
+        // If another person changed it in between, no row matches and rowCount() is 0.
+        $st = q("UPDATE issue SET status = 'Removed', closed_at = NOW() WHERE issue_id = ? AND status = ?", [$issueId, $old]);
+        if ($st->rowCount() !== 1) throw new RuntimeException('The issue was changed by someone else. Refresh the page and try again.');
+
+        // QUERY 3: add the history row (this is what followers see as a notification).
+        // old_status is the status before, new_status is 'Removed', and changed_by_user_id is this admin.
+        q('INSERT INTO status_history (old_status, new_status, note, changed_at, changed_by_user_id, issue_id) VALUES (?,?,?,NOW(),?,?)',
+          [$old, 'Removed', 'Removed by admin: ' . $reason, $admin['user_id'], $issueId]);
+
+        $db->commit();   // both writes are saved together
+    } catch (Throwable $t) {
+        if ($db->inTransaction()) $db->rollBack();   // undo the first write if the second one failed
+        throw $t;
+    }
+}
+
+// Deletes one abusive photo: the database row first, then the file in uploads/.
+function delete_issue_photo(int $photoId, array $admin): void
+{
+    if ($admin['role'] !== 'Admin' || $admin['status'] !== 'Active')
+        throw new RuntimeException('You cannot delete photos.');
+
+    // QUERY 4: find the photo, so we know its file and which issue it belongs to.
+    $photo = q_one('SELECT photo_id, file_path, issue_id FROM issue_photo WHERE photo_id = ?', [$photoId]);
+    if (!$photo) throw new RuntimeException('That photo does not exist.');
+
+    // QUERY 5: how many photos does this issue have? Every report needs at least one,
+    // so the last photo cannot be deleted. The admin should remove the whole issue instead.
+    $count = (int)q_val('SELECT COUNT(*) FROM issue_photo WHERE issue_id = ?', [$photo['issue_id']]);
+    if ($count <= 1) throw new RuntimeException('This is the only photo of the issue. Remove the issue instead.');
+
+    // QUERY 6: delete the row. The database goes first on purpose: if deleting the file failed afterwards,
+    // we would only have a harmless unused file. The other order could leave a row pointing at a missing image.
+    q('DELETE FROM issue_photo WHERE photo_id = ?', [$photoId]);
+
+    // Deletes the file from uploads/. This existing helper refuses any path outside uploads/.
+    delete_upload($photo['file_path']);
+}
 ?>

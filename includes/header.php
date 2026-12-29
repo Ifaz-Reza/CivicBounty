@@ -40,6 +40,10 @@ $pageTitle = $pageTitle ?? 'CivicBounty';
                 <?php if ($me && in_array($me['role'], ['Official', 'Admin'], true)): ?> <!-- sayeeb-->
             <li class="nav-item"><a class="nav-link" href="<?= e(url('official.php')) ?>">Dashboard</a></li>   <!-- sayeeb-->
         <?php endif; ?>
+                <!-- Step 13: link to the admin panel. Shown to Admins only, so Officials and Citizens never see it. -->
+        <?php if ($me && $me['role'] === 'Admin'): ?>
+            <li class="nav-item"><a class="nav-link" href="<?= e(url('admin.php')) ?>">Admin panel</a></li>
+        <?php endif; ?>
       </ul>
       <ul class="navbar-nav align-items-lg-center">
         <?php if ($me): ?>
