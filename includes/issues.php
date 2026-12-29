@@ -100,6 +100,23 @@ function next_staff_statuses(string $current): array
     return array_values(array_intersect(STATUS_MOVES[$current] ?? [], STAFF_CAN_SET));
 }
 
+// CHANGE 1 (new code): the backward moves an official may make.
+// WHY: STATUS_MOVES only describes forward moves, so "going back" was impossible. This list is the back-move version.
+// Each status maps to the ONE status just before it. Verified Fixed, Reopened and Removed are left out on purpose:
+// they come from the fix-proof feature or the admin, never by hand.
+const STATUS_BACK = [
+    'Acknowledged'          => ['Open'],
+    'In Progress'           => ['Acknowledged'],
+    'Fixed (Pending Proof)' => ['In Progress'],
+];
+
+// Returns the backward moves allowed from the current status (an empty list when there are none).
+// Works like next_staff_statuses(), and official.php uses it to build the dropdown.
+function prev_staff_statuses(string $current): array
+{
+    return STATUS_BACK[$current] ?? [];   // "?? []" means: a status that is not in the list above has no back move
+}
+
 function change_status(int $issueId, string $new, array $user, string $note): void
 {
     if (!in_array($user['role'], ['Official', 'Admin'], true) || $user['status'] !== 'Active')
@@ -111,9 +128,20 @@ function change_status(int $issueId, string $new, array $user, string $note): vo
     if (!$issue) throw new RuntimeException('That issue does not exist.');
     if ($issue['duplicate_of_issue_id']) throw new RuntimeException('Update the original issue instead.');
 
-    $old = $issue['status'];
-    if (!in_array($new, next_staff_statuses($old), true))
+        $old = $issue['status'];
+
+    // CHANGE 2 (replaces the old "forward moves only" check).
+    // WHY: the old check refused every move that was not one step forward. Now a move is accepted when it is
+    // one step forward OR one step back, and we remember which one, because the points code below needs to know.
+    $isForward = in_array($new, next_staff_statuses($old), true);
+    $isBack    = in_array($new, prev_staff_statuses($old), true);
+    if (!$isForward && !$isBack)
         throw new RuntimeException('That status change is not allowed.');
+
+    // Going back needs a written reason, because status_history can never be edited or deleted afterwards.
+    // $note was already trimmed near the top of this function, so '' means "nothing was written".
+    if ($isBack && $note === '')
+        throw new RuntimeException('Please write a note explaining why you are moving the issue back.');
 
     $db = pdo();
     $db->beginTransaction();
@@ -122,10 +150,35 @@ function change_status(int $issueId, string $new, array $user, string $note): vo
         if ($st->rowCount() !== 1) throw new RuntimeException('Status was already changed. Refresh the page.');
         q('INSERT INTO status_history (old_status, new_status, note, changed_at, changed_by_user_id, issue_id) VALUES (?,?,?,NOW(),?,?)',
           [$old, $new, $note ?: null, $user['user_id'], $issueId]);
-        if ($new === 'Acknowledged') { // for feature 5
+        // CHANGE 3 (replaces the old "if ($new === 'Acknowledged')" block, feature 5).
+        // WHY: the old code only ever awarded points. Now the report points follow the status:
+        // they are awarded when the issue is acknowledged, put on hold when it goes back to Open,
+        // and released again when it is acknowledged a second time.
+
+        // Part A: a FORWARD move to Acknowledged awards the report points.
+        // "&& $isForward" matters: moving back from In Progress to Acknowledged must not touch points.
+        if ($new === 'Acknowledged' && $isForward) {
             $reporterId = (int)q_val('SELECT reporter_user_id FROM issue WHERE issue_id = ?', [$issueId]);
+
+            // Adds the +5 row. If the row already exists (a repeat), award_points() does nothing.
             award_points($reporterId, $issueId, REPORT_POINTS, 'Report');
-        } // feature 5 
+
+            // If an earlier move back put these points on hold, release them by setting the row back to Awarded.
+            // The WHERE limits it to this reporter, this issue, the 'Report' reason, and rows that are on hold.
+            q("UPDATE point_transaction SET status = 'Awarded'
+               WHERE user_id = ? AND issue_id = ? AND reason = 'Report' AND status = 'Held'",
+              [$reporterId, $issueId]);
+        }
+
+        // Part B: moving back from Acknowledged to Open means the report is no longer acknowledged,
+        // so its points go on hold. user_points() only adds up 'Awarded' rows, so the total drops by 5.
+        // The row is kept (not deleted), so My Points still shows it as "5 held".
+        if ($old === 'Acknowledged' && $new === 'Open') {
+            $reporterId = (int)q_val('SELECT reporter_user_id FROM issue WHERE issue_id = ?', [$issueId]);
+            q("UPDATE point_transaction SET status = 'Held'
+               WHERE user_id = ? AND issue_id = ? AND reason = 'Report' AND status = 'Awarded'",
+              [$reporterId, $issueId]);
+        }
         $db->commit();
     } catch (Throwable $t) {
         if ($db->inTransaction()) $db->rollBack();

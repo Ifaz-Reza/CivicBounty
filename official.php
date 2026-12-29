@@ -52,7 +52,14 @@ require __DIR__ . '/includes/header.php';
   <div class="alert alert-info">No issues to work on right now.</div>
 <?php else: ?>
   <div class="list-group">
-  <?php foreach ($issues as $row): $next = next_staff_statuses($row['status']); ?>
+    <?php foreach ($issues as $row):
+      // CHANGE 4 (replaces the old "$next = next_staff_statuses(...)" line).
+      // WHY: the dropdown used to list only forward moves. $options now holds forward AND backward moves.
+      // Each choice has a 'back' flag (true for backward moves), so the form can label it and require a note.
+      $options = [];
+      foreach (next_staff_statuses($row['status']) as $s) $options[] = ['status' => $s, 'back' => false];
+      foreach (prev_staff_statuses($row['status']) as $s) $options[] = ['status' => $s, 'back' => true];
+  ?>
     <div class="list-group-item">
       <div class="d-flex justify-content-between flex-wrap gap-2">
         <div>
@@ -62,15 +69,26 @@ require __DIR__ . '/includes/header.php';
         <div><?= status_badge($row['status']) ?></div>
       </div>
 
-      <?php if ($next): ?>
+            <?php if ($options): ?>   <!-- CHANGE 5 (was "if ($next)"): show the form when there is any move, forward OR back -->
         <form method="post" action="<?= e(url('status.php')) ?>" class="row g-2 mt-2">
           <?= csrf_field() ?>
           <input type="hidden" name="issue_id" value="<?= $row['issue_id'] ?>">
-          <input type="hidden" name="back" value="official.php">
-          <div class="col-md-3"><select name="new_status" class="form-select form-select-sm">
-            <?php foreach ($next as $s): ?><option><?= e($s) ?></option><?php endforeach; ?>
+          <input type="hidden" name="back" value="official.php">   <!-- this "back" means "return to the dashboard", not a status move -->
+
+          <!-- Each option carries data-back="1" when it is a backward move.
+               The onchange line makes the note box required whenever a backward option is selected,
+               so the browser stops an empty note before the form is even sent. -->
+          <div class="col-md-3"><select name="new_status" class="form-select form-select-sm"
+                  onchange="this.form.note.required = this.selectedOptions[0].dataset.back === '1';">
+            <?php foreach ($options as $o): ?>
+              <option value="<?= e($o['status']) ?>" data-back="<?= $o['back'] ? '1' : '0' ?>"><?= $o['back'] ? '← Back to ' : '' ?><?= e($o['status']) ?></option>
+            <?php endforeach; ?>
           </select></div>
-          <div class="col-md-6"><input name="note" class="form-control form-control-sm" maxlength="255" placeholder="Note (optional)"></div>
+
+          <!-- The note box starts as required when the FIRST choice is a backward move
+               (for example Fixed (Pending Proof), which has no forward move for officials). -->
+          <div class="col-md-6"><input name="note" class="form-control form-control-sm" maxlength="255"
+                 placeholder="Note (required when moving back)" <?= $options[0]['back'] ? 'required' : '' ?>></div>
           <div class="col-md-3"><button class="btn btn-warning btn-sm w-100">Update status</button></div>
         </form>
       <?php else: ?>
