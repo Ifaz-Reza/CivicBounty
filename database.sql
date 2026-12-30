@@ -250,7 +250,7 @@ CREATE TABLE abuse_flag (
 );
 
 -- Fix Proof and abuse detection check ENDS
---ENDS 
+-- ENDS 
 -- Feature 6: badges
 CREATE TABLE badge (
   badge_id        INT UNSIGNED NOT NULL AUTO_INCREMENT,
