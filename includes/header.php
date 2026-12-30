@@ -24,6 +24,7 @@ $pageTitle = $pageTitle ?? 'CivicBounty';
          <li class="nav-item"><a class="nav-link" href="<?= e(url('issue.php')) ?>">Issues</a></li>
                  <li class="nav-item"><a class="nav-link" href="<?= e(url('queue.php')) ?>">Priority Queue</a></li>
                  <li class="nav-item"><a class="nav-link" href="<?= e(url('map.php')) ?>">Map</a></li>
+                 <li class="nav-item"><a class="nav-link" href="<?= e(url('leaderboard.php')) ?>">Leaderboard</a></li>
         <?php if ($me && $me['role'] === 'Citizen'): ?>
             <li class="nav-item"><a class="nav-link" href="<?= e(url('report.php')) ?>">Report an issue</a></li>
             <li class="nav-item"><a class="nav-link" href="<?= e(url('points.php')) ?>">My Points</a></li>

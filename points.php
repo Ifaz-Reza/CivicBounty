@@ -3,6 +3,8 @@ require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/points.php';
 
 $user = require_role('Citizen');
+check_badges((int)$user['user_id']);
+$badges = user_badges((int)$user['user_id']);
 $rows = q_all('SELECT p.*, i.title FROM point_transaction p
                JOIN issue i ON i.issue_id = p.issue_id
                WHERE p.user_id = ? ORDER BY p.created_at DESC, p.txn_id DESC', [$user['user_id']]);
@@ -73,6 +75,20 @@ require __DIR__ . '/includes/header.php';
   </div>
 
   <div class="col-lg-4">
+        <div class="card cb-card mb-4">
+      <div class="card-body">
+        <h2 class="h6 mb-3">My badges</h2>
+        <?php if (!$badges): ?>
+          <p class="text-muted mb-0">No badges yet.</p>
+        <?php endif; ?>
+        <?php foreach ($badges as $b): ?>
+          <div class="mb-2">
+            <span class="badge bg-warning text-dark"><?= e($b['badge_name']) ?></span>
+            <div class="small text-muted"><?= e($b['description']) ?> · <?= fmt_dt($b['earned_at']) ?></div>
+          </div>
+        <?php endforeach; ?>
+      </div>
+    </div>
     <div class="card cb-card">
       <div class="card-body">
         <h2 class="h6 mb-3">How to earn points</h2>

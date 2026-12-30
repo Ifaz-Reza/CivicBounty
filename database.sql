@@ -203,3 +203,39 @@ CREATE TABLE follows (
   FOREIGN KEY (issue_id) REFERENCES issue (issue_id) ON DELETE CASCADE
 );
 -- End of step 11
+
+-- Feature 6: badges
+CREATE TABLE badge (
+  badge_id        INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  badge_name      VARCHAR(80)  NOT NULL,
+  description     VARCHAR(255) NOT NULL,
+  threshold_type  VARCHAR(50)  NOT NULL,
+  threshold_value INT UNSIGNED NOT NULL,
+  PRIMARY KEY (badge_id)
+);
+
+CREATE TABLE earns_badge (
+  user_id   INT UNSIGNED NOT NULL,
+  badge_id  INT UNSIGNED NOT NULL,
+  earned_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, badge_id),
+  FOREIGN KEY (user_id)  REFERENCES `user` (user_id),
+  FOREIGN KEY (badge_id) REFERENCES badge (badge_id)
+);
+
+INSERT INTO badge (badge_name, description, threshold_type, threshold_value) VALUES
+  ('First Fix',         'Get your first fix verified',           'Verified Fixes',  1),
+  ('Street Fixer',      'Get 5 fixes verified',                  'Verified Fixes',  5),
+  ('Spiderman',         'Get 20 fixes verified',                 'Verified Fixes',  20),
+  ('Batman',            'Get 35 fixes verified',                 'Verified Fixes',  35),
+  ('Satoru Gojo',       'Get 50 fixes verified',                 'Verified Fixes',  50),
+  ('Apprentice',        'Get your first report acknowledged',    'Valid Reports',   1),
+  ('Warden',            'Get 5 reports acknowledged',            'Valid Reports',   5),
+  ('Paragon',           'Get 20 reports acknowledged',           'Valid Reports',   20),
+  ('Ruler of the Void', 'Get 35 reports acknowledged',           'Valid Reports',   35),
+  ('Six Eyes',          'Get 50 reports acknowledged',           'Valid Reports',   50),
+  ('Pothole Hunter',    'Get 5 pothole fixes verified',          'Pothole Fixes',   5),
+  ('Manhole Guardian',  'Get 5 open manhole fixes verified',     'Manhole Fixes',   5),
+  ('Light Bringer',     'Get 5 streetlight fixes verified',      'Light Fixes',     5),
+  ('Trash Buster',      'Get 5 garbage bin fixes verified',      'Garbage Fixes',   5),
+  ('Flood Fighter',     'Get 5 waterlogging fixes verified',     'Waterlog Fixes',  5);
