@@ -286,3 +286,8 @@ INSERT INTO badge (badge_name, description, threshold_type, threshold_value) VAL
   ('Light Bringer',     'Get 5 streetlight fixes verified',      'Light Fixes',     5),
   ('Trash Buster',      'Get 5 garbage bin fixes verified',      'Garbage Fixes',   5),
   ('Flood Fighter',     'Get 5 waterlogging fixes verified',     'Waterlog Fixes',  5);
+
+
+  ALTER TABLE fix_proof
+  ADD ai_verdict VARCHAR(20)  NULL,
+  ADD ai_reason  VARCHAR(255) NULL;

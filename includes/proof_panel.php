@@ -49,6 +49,14 @@ if ($panelStatus === STATUS_PENDING_PROOF || $panelProofs):
       <div class="small text-muted mb-2">
         <?= (int)$p['confirms'] ?> of <?= PROOFS_NEEDED ?> confirmations · <?= (int)$p['disputes'] ?> dispute(s)
       </div>
+    
+
+      <!--AI-->
+      <?php if (!empty($p['ai_verdict'])): ?>
+  <div class="alert alert-secondary py-2 small">
+    <strong>AI check (advice only):</strong> <?= e($p['ai_verdict']) ?>. <?= e($p['ai_reason']) ?>
+  </div>
+<?php endif; ?>
 
       <?php if ($p['status'] === 'Pending' && $canAct): ?>
         <?php if ($mine): ?>

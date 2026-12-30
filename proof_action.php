@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/proofs.php';
+require_once __DIR__ . '/includes/ai_check.php';
 
 if (!is_post()) redirect('index.php');
 csrf_check();
@@ -10,7 +11,9 @@ $action  = $_POST['action'] ?? '';
 
 try {
     if ($action === 'upload') {
-        submit_proof($issueId, $me, $_FILES['photo'] ?? []);
+        $proofId = submit_proof($issueId, $me, $_FILES['photo'] ?? []);
+        ai_check_proof($proofId);
+        
         flash('success', 'Proof uploaded. Two other citizens must now confirm it.');
     } elseif ($action === 'confirm' || $action === 'dispute') {
         $outcome = review_proof((int)($_POST['proof_id'] ?? 0), $me, $action === 'confirm' ? 'Confirm' : 'Dispute');
