@@ -148,9 +148,13 @@
             echo '</form>';
           }
           ?>
+
+          
           
         </div>
       </div>
+
+      <?php require __DIR__ . '/includes/proof_panel.php'; ?>
 
       <div class="card cb-card">
         <div class="card-body">

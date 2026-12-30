@@ -203,3 +203,51 @@ CREATE TABLE follows (
   FOREIGN KEY (issue_id) REFERENCES issue (issue_id) ON DELETE CASCADE
 );
 -- End of step 11
+
+
+
+-- Fix Proof and abuse detection check STARTs
+
+-- Feature 4: the after fixing photo that claims an issue is fixed
+CREATE TABLE fix_proof (
+  proof_id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  file_path         VARCHAR(255) NOT NULL,
+  uploaded_at       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  status            ENUM('Pending','Verified','Rejected') NOT NULL DEFAULT 'Pending',
+  issue_id          INT UNSIGNED NOT NULL,
+  submitter_user_id INT UNSIGNED NOT NULL,
+  PRIMARY KEY (proof_id),
+  KEY idx_proof_issue (issue_id, status),
+  FOREIGN KEY (issue_id) REFERENCES issue (issue_id) ON DELETE CASCADE,
+  FOREIGN KEY (submitter_user_id) REFERENCES `user` (user_id)
+);
+
+-- Feature 4: each user's verdict on a proof
+CREATE TABLE proof_review (
+  proof_id    INT UNSIGNED NOT NULL,
+  user_id     INT UNSIGNED NOT NULL,
+  verdict     ENUM('Confirm','Dispute') NOT NULL,
+  reviewed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (proof_id, user_id),
+  FOREIGN KEY (proof_id) REFERENCES fix_proof (proof_id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id)  REFERENCES `user` (user_id)
+);
+
+-- Feature 8: users the system flagged, waiting for an admin decision
+CREATE TABLE abuse_flag (
+  flag_id             INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id             INT UNSIGNED NOT NULL,
+  reason              ENUM('Confirm Pattern','Removed Reports') NOT NULL,
+  detail              VARCHAR(255) NOT NULL,
+  flagged_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  status              ENUM('Open','Cleared','Points Held') NOT NULL DEFAULT 'Open',
+  reviewed_by_user_id INT UNSIGNED NULL,
+  reviewed_at         DATETIME NULL,
+  PRIMARY KEY (flag_id),
+  KEY idx_flag_status (status),
+  FOREIGN KEY (user_id) REFERENCES `user` (user_id),
+  FOREIGN KEY (reviewed_by_user_id) REFERENCES `user` (user_id)
+);
+
+-- Fix Proof and abuse detection check ENDS
+--ENDS 
