@@ -20,19 +20,20 @@ if (is_post()) {
 
         // Only Citizens can be suspended. This also stops an admin from locking out
         // an official, another admin, or themselves.
-        if ($target['role'] !== 'Citizen')
-            throw new RuntimeException('Only citizen accounts can be suspended or reactivated.');
+        // CHANGE: officials can now be suspended too. Admins are still excluded, so an admin can never be locked out.
+        if (!in_array($target['role'], ['Citizen', 'Official'], true))
+            throw new RuntimeException('Only citizen and official accounts can be suspended or reactivated.');
 
         if ($action === 'suspend') {
             // QUERY 2: set this one citizen to Suspended.
             // The WHERE has three conditions: the right user, still a Citizen, and currently Active.
             // Without the WHERE, every user in the table would be suspended.
-            q("UPDATE `user` SET status = 'Suspended' WHERE user_id = ? AND role = 'Citizen' AND status = 'Active'", [$id]);
+            q("UPDATE `user` SET status = 'Suspended' WHERE user_id = ? AND role IN ('Citizen', 'Official') AND status = 'Active'", [$id]);
             flash('success', $target['name'] . ' is now suspended.');
         }
         elseif ($action === 'reactivate') {
             // QUERY 3: the reverse. Set this one citizen back to Active.
-            q("UPDATE `user` SET status = 'Active' WHERE user_id = ? AND role = 'Citizen' AND status = 'Suspended'", [$id]);
+            q("UPDATE `user` SET status = 'Active' WHERE user_id = ? AND role IN ('Citizen', 'Official') AND status = 'Suspended'", [$id]);
             flash('success', $target['name'] . ' is active again.');
         }
         else {
@@ -136,7 +137,7 @@ require __DIR__ . '/includes/header.php';
             <?php endif; ?>
           </td>
             <td class="text-center">
-            <?php if ($u['role'] === 'Citizen'): ?>
+            <?php if (in_array($u['role'], ['Citizen', 'Official'], true)): ?>   <!-- CHANGE: officials get a button too; admin rows still show a dash -->
               <!-- One small form per citizen. The button does the opposite of the current status. -->
               <form method="post" class="d-inline"
                     onsubmit="return confirm('<?= $u['status'] === 'Active' ? 'Suspend' : 'Reactivate' ?> this account?');">
