@@ -48,5 +48,6 @@ require __DIR__ . '/includes/header.php';  // prints the menu bar and sets $me
   <a href="<?= e(url('admin_areas.php')) ?>" class="btn btn-warning">Manage areas</a>
   <a href="<?= e(url('admin_users.php')) ?>" class="btn btn-warning">Manage users</a>
   <a href="<?= e(url('admin_moderation.php')) ?>" class="btn btn-warning">Moderation</a>
+  <a href="<?= e(url('admin_officials.php')) ?>" class="btn btn-warning">Create official</a>
 </div>
 <?php require __DIR__ . '/includes/footer.php'; ?>
