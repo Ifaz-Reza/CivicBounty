@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/badges.php';
 
 const REPORT_POINTS = 5;
 const CONFIRM_POINTS = 3;
@@ -40,7 +41,9 @@ function pay_verified_fix(int $issueId, int $submitterId, array $confirmerIds): 
             award_points($submitterId, $issueId, issue_bounty($issueId), 'Verified Fix');
             foreach ($confirmerIds as $id) {
                 if ((int)$id !== $submitterId) award_points((int)$id, $issueId, CONFIRM_POINTS, 'Confirmation');
+                
             }
+            check_badges($submitterId);            
         }
         if ($ownTransaction) $db->commit();
     } catch (Throwable $t) {
